@@ -30,4 +30,4 @@ const login = async (email,password)=>{
 }
 
 
-module.exports = {login} 
+module.exports = {login}     
