@@ -34,8 +34,12 @@ const userSchema = new mongoose.Schema({
     localisation: {
         type: mongoose.Schema.Types.ObjectId,
         ref: 'GeoLocation'
+    },
+    positionUpdatedAt: {
+        type: Date,
+        default: null
     }
-
+    
 }, { timestamps: true });
 
 module.exports = mongoose.model('User', userSchema);
