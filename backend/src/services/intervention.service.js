@@ -3,6 +3,7 @@ const interventionRepository = require('../repositories/intervention.repository'
 const siteRepository = require('../repositories/site.repository');
 const sectorRepository = require('../repositories/sector.repository');
 const AppError = require('../utils/AppError');
+const mongoose = require('mongoose');
 
 const createIntervention = async (clientId, data) => {
 
@@ -30,6 +31,57 @@ const createIntervention = async (clientId, data) => {
     return intervention;
 };
 
+const getInterventions = async (clientId, filters = {}) => {
+
+    if (filters.status) {
+        const statusExiste = [
+            'a_prendre_en_charge',
+            'affectee',
+            'en_cours',
+            'terminee'
+        ].includes(filters.status);
+
+        if (!statusExiste) {
+            throw new AppError('Statut invalide', 400);
+        }
+    }
+
+    if (filters.secteur) {
+        if (!mongoose.Types.ObjectId.isValid(filters.secteur)) {
+            throw new AppError('ID du secteur invalide', 400);
+        }
+    }
+
+    return await interventionRepository.findAll(clientId, filters);
+};
+
+const getInterventionById = async (clientId, interventionId) => {
+
+    if (!mongoose.Types.ObjectId.isValid(interventionId)) {
+        throw new AppError('ID intervention invalide', 400);
+    }
+
+    const intervention = await interventionRepository.findById(interventionId);
+
+    if (!intervention) {
+        throw new AppError('Intervention introuvable', 404);
+    }
+
+    if (!intervention.site || !intervention.site.client) {
+        throw new AppError('Site introuvable', 404);
+    }
+
+    if (
+        intervention.site.client.toString() !== clientId.toString()
+    ) {
+        throw new AppError('Accès refusé', 403);
+    }
+
+    return intervention;
+};
+
 module.exports = {
-    createIntervention
+    createIntervention,
+    getInterventions,
+    getInterventionById
 };
