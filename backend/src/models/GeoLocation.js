@@ -13,8 +13,18 @@ const geoLocationSchema = new mongoose.Schema({
             type: [Number],
             required: true,
             validate: {
-                validator: coordinates => coordinates.length === 2,
-                message: 'Les coordonnées doivent contenir longitude et latitude'
+                validator: (coordinates) => {
+                    const [longitude, latitude] = coordinates;
+
+                    return (
+                        coordinates.length === 2 &&
+                        longitude >= -180 &&
+                        longitude <= 180 &&
+                        latitude >= -90 &&
+                        latitude <= 90
+                    );
+                },
+                message: 'Coordonnées GeoJSON invalides'
             }
         }
     }

@@ -18,6 +18,22 @@ const getMySites = async (req, res, next) => {
     }
 };
 
-module.exports = {
-    getMySites
+const updateSite = async (req, res, next) => {
+    try {
+        const updatedSite = await siteService.updateSite( req.params.id, req.user.id, req.body);
+        return res.status(200).json({
+            status: 'success',
+            message: 'Site modifié avec succès',
+            data: updatedSite
+        });
+    } catch (error) {
+        next(error);
+    }
 };
+
+module.exports = {
+    getMySites,
+    updateSite
+};
+
+

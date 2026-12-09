@@ -7,5 +7,13 @@ const authorize = require('../middlewares/authorize.middleware');
 const router = express.Router();
 
 router.get('/',authenticate,authorize('client'),siteController.getMySites);
+router.patch('/:id',authenticate,authorize('client'),siteController.updateSite);
 
 module.exports = router;
+
+
+
+
+
+
+

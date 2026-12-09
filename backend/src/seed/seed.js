@@ -93,7 +93,14 @@ const sitesData = [
         sectorCode: 'RBT-SUD',
         clientEmail: 'client2@geoassist.com',
         coordinates: [-6.9150, 33.8500]
-    }
+    },
+    {
+        nom: 'Agence casa 10',
+        adress: 'Hay Riad, Rabat',
+        sectorCode: 'RBT-NORD',
+        clientEmail: 'client1@geoassist.com',
+        coordinates: [-6.8667, 45.9716]
+    },
 ];
 
 // 4. Interventions
