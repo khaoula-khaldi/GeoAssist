@@ -8,4 +8,8 @@ const authorize = require('../middlewares/authorize.middleware');
 
 router.post('/',authenticate,authorize('client'),interventionController.createIntervention);
 
+router.get('/',authenticate,authorize('client'),interventionController.getInterventions);
+
+router.get('/:id',authenticate,authorize('client'),interventionController.getInterventionById);
+
 module.exports = router;
