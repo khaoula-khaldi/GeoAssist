@@ -4,6 +4,23 @@ const findByClient = (clientId) => {
     return Site.find({ client: clientId });
 };
 
+const findByIdAndClient = (siteId ,clientId)=>{
+    return Site.findOne({
+        _id:siteId,
+        client:clientId
+    });
+}
+
+const updateSite = (siteId, clientId, data) => {
+    return Site.findOneAndUpdate(
+        {_id: siteId,client: clientId},
+        data,
+        {new: true,runValidators: true}
+    );
+};
+
 module.exports = {
-    findByClient
+    findByClient,
+    findByIdAndClient,
+    updateSite
 };
