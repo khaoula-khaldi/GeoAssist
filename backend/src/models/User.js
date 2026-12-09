@@ -31,18 +31,9 @@ const userSchema = new mongoose.Schema({
         default: false
     },
 
-    location: {
-        type: {
-            type: String,
-            enum: ['Point']
-        },
-        coordinates: {
-            type: [Number]
-        }
-    },
-
-    locationUpdatedAt: {
-        type: Date
+    localisation: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'GeoLocation'
     }
 
 }, { timestamps: true });
