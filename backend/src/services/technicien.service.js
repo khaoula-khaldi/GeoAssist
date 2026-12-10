@@ -15,10 +15,7 @@ const updatePosition = async (technicienId, data) => {
     }
 
     if (!Array.isArray(coordinates) || coordinates.length !== 2) {
-        throw new AppError(
-            'Les coordonnées doivent contenir longitude et latitude',
-            400
-        );
+        throw new AppError('Les coordonnées doivent contenir longitude et latitude',400);
     }
 
     const [longitude, latitude] = coordinates;
@@ -28,12 +25,7 @@ const updatePosition = async (technicienId, data) => {
         throw new AppError('Les coordonnées doivent être numériques', 400);
     }
 
-    if (
-        longitude < -180 ||
-        longitude > 180 ||
-        latitude < -90 ||
-        latitude > 90
-    ) {
+    if ( longitude < -180 || longitude > 180 || latitude < -90 || latitude > 90) {
         throw new AppError('Coordonnées géographiques invalides', 400);
     }
 
@@ -47,10 +39,7 @@ const updatePosition = async (technicienId, data) => {
 const updateDisponibilite = async (technicienId, data) => {
 
     if (typeof data.available !== 'boolean') {
-        throw new AppError(
-            'La disponibilité doit être un booléen',
-            400
-        );
+        throw new AppError('La disponibilité doit être un booléen',400);
     }
 
     return await technicienRepository.updateDisponibilite(

@@ -3,33 +3,27 @@ const User = require('../models/User');
 const GeoLocation = require('../models/GeoLocation');
 
 const updatePosition = async (technicienId, position) => {
-    const localisation = await GeoLocation.create({
-        geometry: position
-    });
+    const localisation = await GeoLocation.create({geometry: position});
 
     return User.findOneAndUpdate(
-        {
-            _id: technicienId,
-            role: 'technicien'
-        },
+        {_id: technicienId,role: 'technicien'},
         {
             $set: {
                 localisation: localisation._id,
                 positionUpdatedAt: new Date()
             }
         },
-        {
-            new: true
-        }
+        {new: true}
     ).populate('localisation');
+};
+
+const getPosition = (technicienId) => {
+    return User.findOne({ _id: technicienId, role: 'technicien'}).populate('localisation');
 };
 
 const updateDisponibilite = (technicienId, available) => {
     return User.findOneAndUpdate(
-        {
-            _id: technicienId,
-            role: 'technicien'
-        },
+        {_id: technicienId,role: 'technicien'},
         {
             $set: {
                 available
@@ -44,5 +38,6 @@ const updateDisponibilite = (technicienId, available) => {
 
 module.exports = {
     updatePosition,
-    updateDisponibilite
+    updateDisponibilite,
+    getPosition
 };
