@@ -10,6 +10,9 @@ router.post('/',authenticate,authorize('client'),interventionController.createIn
 
 router.get('/',authenticate,authorize('client'),interventionController.getInterventions);
 
+router.get('/proches',authenticate,authorize('technicien'),interventionController.getNearbyInterventions);
+
 router.get('/:id',authenticate,authorize('client'),interventionController.getInterventionById);
+
 
 module.exports = router;

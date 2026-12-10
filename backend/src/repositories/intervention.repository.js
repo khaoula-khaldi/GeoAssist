@@ -1,6 +1,7 @@
 
 const mongoose = require('mongoose');
 const Intervention = require('../models/Intervention');
+const GeoLocation = require('../models/GeoLocation');
 
 const existsBySite = (siteId) => {
     return Intervention.exists({
@@ -50,9 +51,7 @@ const findAll = (clientId, filters = {}) => {
     }
 
     if (Object.keys(match).length > 0) {
-        pipeline.push({
-            $match: match
-        });
+        pipeline.push({$match: match});
     }
 
     return Intervention.aggregate(pipeline);
@@ -69,10 +68,93 @@ const findById = (interventionId) => {
         })
         .populate('technicien');
 };
+const findNearbyIntervention = (longitude, latitude, rayonMetres) => {
+
+    const pipeline = [
+        {
+            $geoNear: {
+                near: {
+                    type: 'Point',
+                    coordinates: [longitude, latitude]
+                },
+                key: 'geometry',
+                distanceField: 'distance',
+                maxDistance: rayonMetres,
+                spherical: true
+            }
+        },
+
+        {
+            $lookup: {
+                from: 'sites',
+                localField: '_id',
+                foreignField: 'localisation',
+                as: 'site'
+            }
+        },
+        {
+            $unwind: '$site'
+        },
+
+        {
+            $lookup: {
+                from: 'interventions',
+                localField: 'site._id',
+                foreignField: 'site',
+                as: 'intervention'
+            }
+        },
+        {
+            $unwind: '$intervention'
+        },
+
+        {
+            $match: {
+                'intervention.status': {
+                    $nin: ['affectee', 'en_cours', 'terminee']
+                }
+            }
+        },
+
+        {
+            $lookup: {
+                from: 'sectors',
+                localField: 'site.secteur',
+                foreignField: '_id',
+                as: 'secteur'
+            }
+        },
+        {
+            $unwind: '$secteur'
+        },
+
+        {
+            $project: {
+                _id: 0,
+                id: '$intervention._id',
+                titre: '$intervention.titre',
+                site: '$site.nom',
+                secteur: '$secteur.libelle',
+                distance: {
+                    $divide: ['$distance', 1000]
+                }
+            }
+        },
+        {
+            $sort: {
+                distance: 1
+            }
+        }
+    ];
+
+    return GeoLocation.aggregate(pipeline);
+};
+
 
 module.exports = {
     existsBySite,
     create,
     findAll,
-    findById
+    findById,
+    findNearbyIntervention
 };

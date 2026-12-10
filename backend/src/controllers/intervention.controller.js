@@ -1,13 +1,9 @@
 
 const interventionService = require('../services/intervention.service');
 
-// Créer une intervention
 const createIntervention = async (req, res, next) => {
     try {
-        const intervention = await interventionService.createIntervention(
-            req.user.id,
-            req.body
-        );
+        const intervention = await interventionService.createIntervention(req.user.id,req.body);
 
         return res.status(201).json({
             status: 'success',
@@ -20,13 +16,9 @@ const createIntervention = async (req, res, next) => {
     }
 };
 
-// Récupérer la liste des interventions
 const getInterventions = async (req, res, next) => {
     try {
-        const interventions = await interventionService.getInterventions(
-            req.user.id,
-            req.query
-        );
+        const interventions = await interventionService.getInterventions(req.user.id,req.query);
 
         return res.status(200).json({
             status: 'success',
@@ -38,13 +30,9 @@ const getInterventions = async (req, res, next) => {
     }
 };
 
-// Récupérer le détail d'une intervention
 const getInterventionById = async (req, res, next) => {
     try {
-        const intervention = await interventionService.getInterventionById(
-            req.user.id,
-            req.params.id
-        );
+        const intervention = await interventionService.getInterventionById(req.user.id,req.params.id);
 
         return res.status(200).json({
             status: 'success',
@@ -56,8 +44,26 @@ const getInterventionById = async (req, res, next) => {
     }
 };
 
+const getNearbyInterventions = async (req, res, next) => {
+    try {
+        const { rayon } = req.query;
+        const technicienId = req.user.id;
+
+        const interventions = await interventionService.findNearbyIntervention(technicienId,rayon);
+
+        return res.status(200).json({
+            success: true,
+            count: interventions.length,
+            data: interventions
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
 module.exports = {
     createIntervention,
     getInterventions,
-    getInterventionById
+    getInterventionById,
+    getNearbyInterventions
 };
