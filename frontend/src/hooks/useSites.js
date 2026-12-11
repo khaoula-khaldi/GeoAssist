@@ -1,5 +1,4 @@
-
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import { getMySites } from '../services/siteService';
 
 const useSites = () => {
@@ -7,24 +6,28 @@ const useSites = () => {
     const [isLoading, setIsLoading] = useState(true);
     const [error, setError] = useState(null);
 
-    useEffect(() => {
-        const fetchSites = async () => {
-            try {
-                const data = await getMySites();
-                setSites(Array.isArray(data) ? data : []);
-            } catch (err) {
-                setError(
-                    err.response?.data?.message || 'Erreur lors du chargement des sites'
-                );
-            } finally {
-                setIsLoading(false);
-            }
-        };
+    const fetchSites = useCallback(async () => {
+        try {
+            setIsLoading(true);
+            setError(null);
 
-        fetchSites();
+            const data = await getMySites();
+            setSites(Array.isArray(data) ? data : []);
+
+        } catch (err) {
+            setError(
+                err.response?.data?.message || 'Erreur lors du chargement des sites'
+            );
+        } finally {
+            setIsLoading(false);
+        }
     }, []);
 
-    return { sites, isLoading, error };
+    useEffect(() => {
+        fetchSites();
+    }, [fetchSites]);
+
+    return { sites, isLoading, error, refetch: fetchSites };
 };
 
 export default useSites;

@@ -9,3 +9,8 @@ export const getSiteById = async (id) => {
     const response = await api.get(`/sites/${id}`);
     return response.data.data.site;
 };
+
+export const createSite = async (siteData) => {
+    const response = await api.post('/sites', siteData);
+    return response.data.data.site;
+};
