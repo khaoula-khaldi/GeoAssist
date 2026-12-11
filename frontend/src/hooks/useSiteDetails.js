@@ -1,3 +1,4 @@
+
 import { useState, useEffect } from 'react';
 import { getSiteById } from '../services/siteService';
 
@@ -9,11 +10,15 @@ const useSiteDetails = (id) => {
     useEffect(() => {
         const fetchSite = async () => {
             try {
+                setIsLoading(true);
+                setError(null);
+
                 const data = await getSiteById(id);
                 setSite(data);
             } catch (err) {
                 setError(
-                    err.response?.data?.message || 'Erreur lors du chargement du site'
+                    err.response?.data?.message ||
+                    'Erreur lors du chargement du site'
                 );
             } finally {
                 setIsLoading(false);
@@ -23,7 +28,7 @@ const useSiteDetails = (id) => {
         fetchSite();
     }, [id]);
 
-    return { site, isLoading, error };
+    return { site, setSite, isLoading, error };
 };
 
 export default useSiteDetails;

@@ -1,3 +1,4 @@
+
 import {
     MapContainer,
     TileLayer,
@@ -8,8 +9,18 @@ import {
 import 'leaflet/dist/leaflet.css';
 
 const SitesMap = ({ site }) => {
-    const [longitude, latitude] =
-        site.localisation.geometry.coordinates;
+
+    const coordinates = site?.localisation?.geometry?.coordinates;
+
+    if (!coordinates || coordinates.length !== 2) {
+        return (
+            <p className="text-gray-500">
+                La localisation de ce site n'est pas disponible.
+            </p>
+        );
+    }
+
+    const [longitude, latitude] = coordinates;
 
     const position = [latitude, longitude];
 
