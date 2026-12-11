@@ -57,9 +57,15 @@ const updateDisponibilite = async (technicienId, data) => {
     );
 };
 
+const getMyIntervention = async (technicienId) => {
+    return await technicienRepository.getInterventionEnCours(
+        technicienId
+    );
+};
 
 module.exports = {
     updatePosition,
     updateDisponibilite,
-    getPosition
+    getPosition,
+    getMyIntervention
 };

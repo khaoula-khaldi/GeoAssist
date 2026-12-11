@@ -1,44 +1,54 @@
 
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
+
 import TechnicienMap from '../../components/technicien/TechnicienMap';
-import { updateDisponibilite } from '../../services/technicienService';
+
+import { updateDisponibilite, getMyPosition} from '../../services/technicienService';
 
 const TechnicienLocalisation = () => {
 
-    const [available, setAvailable] = useState(() => {
-        const user = JSON.parse(sessionStorage.getItem('user') || '{}');
-        return user.available ?? false;
-    });
+    const [available, setAvailable] = useState(false);
 
     const [isLoading, setIsLoading] = useState(false);
+    const [isFetching, setIsFetching] = useState(true);
+
     const [error, setError] = useState('');
     const [success, setSuccess] = useState('');
 
+    // Récupérer la disponibilité depuis le backend
+    useEffect(() => {
+        const fetchDisponibilite = async () => {
+            try {
+                setIsFetching(true);
+                setError('');
+
+                const data = await getMyPosition();
+
+                setAvailable(data.available);
+
+            } catch (err) {
+                setError(
+                    err.response?.data?.message ||
+                    'Impossible de récupérer votre disponibilité.'
+                );
+            } finally {
+                setIsFetching(false);
+            }
+        };
+
+        fetchDisponibilite();
+    }, []);
+
+    // Modifier la disponibilité
     const handleDisponibilite = async () => {
-        try {
+        try {   
             setIsLoading(true);
             setError('');
             setSuccess('');
 
             const data = await updateDisponibilite(!available);
 
-            console.log('Disponibilité retournée:', data);
-
-            // Mettre à jour le state
             setAvailable(data.available);
-
-            // Sauvegarder la nouvelle disponibilité
-            const user = JSON.parse(
-                sessionStorage.getItem('user') || '{}'
-            );
-
-            sessionStorage.setItem(
-                'user',
-                JSON.stringify({
-                    ...user,
-                    available: data.available
-                })
-            );
 
             setSuccess('Disponibilité mise à jour avec succès.');
 
@@ -73,18 +83,24 @@ const TechnicienLocalisation = () => {
                             Ma disponibilité
                         </h2>
 
-                        <p className={
-                            available
-                                ? 'text-green-600'
-                                : 'text-gray-500'
-                        }>
-                            {available ? 'Disponible' : 'Indisponible'}
-                        </p>
+                        {isFetching ? (
+                            <p className="text-gray-500">
+                                Chargement...
+                            </p>
+                        ) : (
+                            <p className={
+                                available
+                                    ? 'text-green-600'
+                                    : 'text-gray-500'
+                            }>
+                                {available ? 'Disponible' : 'Indisponible'}
+                            </p>
+                        )}
                     </div>
 
                     <button
                         onClick={handleDisponibilite}
-                        disabled={isLoading}
+                        disabled={isLoading || isFetching}
                         className="bg-teal-700 text-white px-4 py-2 rounded-lg disabled:opacity-50"
                     >
                         {isLoading

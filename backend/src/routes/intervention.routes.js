@@ -16,5 +16,6 @@ router.get('/:id',authenticate,authorize('client'),interventionController.getInt
 
 router.patch('/:id/prise-en-charge',authenticate,authorize('technicien'),interventionController.priseEnCharge);
 
+router.patch('/:id/statut',authenticate,authorize('technicien'),interventionController.modifierStatut);
 
 module.exports = router;

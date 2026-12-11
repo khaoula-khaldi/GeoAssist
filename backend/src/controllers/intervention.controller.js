@@ -84,10 +84,30 @@ const priseEnCharge = async (req, res, next) => {
         next(error);
     }
 };
+
+const modifierStatut = async (req, res, next) => {
+    try {
+        const intervention = await interventionService.modifierStatut(
+            req.user.id,
+            req.params.id,
+            req.body.status
+        );
+
+        res.status(200).json({
+            status: 'success',
+            message: 'Statut de l’intervention mis à jour',
+            data: { intervention }
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     createIntervention,
     getInterventions,
     getInterventionById,
     getNearbyInterventions,
-    priseEnCharge
+    priseEnCharge,
+    modifierStatut
 };

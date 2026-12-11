@@ -259,6 +259,31 @@ const isWithinRadius = async (interventionId,longitude,latitude,rayonKm,session)
 
     return result.length > 0;
 };
+
+const updateStatut = async (interventionId, technicienId, status, session = null) => {
+    return await Intervention.findOneAndUpdate(
+        {
+            _id: interventionId,
+            technicien: technicienId,
+            status: status === 'en_cours' ? 'affectee' : 'en_cours'
+        },
+        {
+            $set: {
+                status,
+                dateDernierChangement: new Date(),
+                ...(status === 'terminee' && {
+                    dateCloture: new Date()
+                })
+            }
+        },
+        {
+            new: true,
+            runValidators: true,
+            session
+        }
+    );
+};
+
 module.exports = {
     existsBySite,
     create,
@@ -266,5 +291,6 @@ module.exports = {
     findById,
     findNearbyIntervention,
     priseEnCharge,
-    isWithinRadius
+    isWithinRadius,
+    updateStatut
 };

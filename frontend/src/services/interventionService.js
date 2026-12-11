@@ -18,3 +18,21 @@ export const getNearbyInterventions = async (rayon) => {
 
     return response.data.data;
 };
+
+export const priseEnCharge = async (interventionId, rayon) => {
+    const response = await api.patch(
+        `/interventions/${interventionId}/prise-en-charge`,
+        { rayon }
+    );
+
+    return response.data.data;
+};
+
+export const modifierStatut = async (interventionId, status) => {
+    const response = await api.patch(
+        `/interventions/${interventionId}/statut`,
+        { status }
+    );
+
+    return response.data.data.intervention;
+};
