@@ -20,6 +20,7 @@ const create = (data) => {
     return Intervention.create(data);
 };
 
+
 const findAll = (clientId, filters = {}) => {
     const pipeline = [
         {
@@ -33,6 +34,29 @@ const findAll = (clientId, filters = {}) => {
         {
             $unwind: '$site'
         },
+        {
+            $lookup: {
+                from: 'geolocations',
+                localField: 'site.localisation',
+                foreignField: '_id',
+                as: 'localisation'
+            }
+        },
+        {
+            $unwind: {
+                path: '$localisation',
+                preserveNullAndEmptyArrays: true
+            }
+        },
+        {
+            $set: {
+                'site.localisation': '$localisation'
+            }
+        },
+        {
+            $unset: 'localisation'
+        },
+
         {
             $match: {
                 'site.client': new mongoose.Types.ObjectId(clientId)
@@ -51,11 +75,12 @@ const findAll = (clientId, filters = {}) => {
     }
 
     if (Object.keys(match).length > 0) {
-        pipeline.push({$match: match});
+        pipeline.push({ $match: match });
     }
 
     return Intervention.aggregate(pipeline);
 };
+
 
 const findById = (interventionId) => {
     return Intervention.findById(interventionId)
