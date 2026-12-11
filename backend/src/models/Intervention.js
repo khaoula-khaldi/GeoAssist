@@ -31,6 +31,16 @@ const interventionSchema = new mongoose.Schema({
         default: Date.now
     },
 
+    dateAffectation: {
+        type: Date,
+        default: null
+    },
+
+    dateDernierChangement: {
+        type: Date,
+        default: null
+    },
+
     dateCloture: {
         type: Date,
         default: null

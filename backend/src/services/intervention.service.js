@@ -98,9 +98,76 @@ const findNearbyIntervention = async (technicienId, rayon) => {
     );
 };
 
+const priseEnCharge = async (technicienId, interventionId, rayon) => {
+
+    const rayonKm = Number(rayon);
+
+    if (!Number.isFinite(rayonKm) || rayonKm < 0.1 || rayonKm > 50) {
+        throw new AppError('Rayon invalide (0.1 - 50 km)', 400);
+    }
+
+    if (!mongoose.Types.ObjectId.isValid(interventionId)) {
+        throw new AppError('ID intervention invalide', 400);
+    }
+
+    const session = await mongoose.startSession();
+
+    try {
+        const technicien = await technicienRepository.getPosition(technicienId,session);
+        if (!technicien) {
+            throw new AppError('Technicien introuvable', 404);
+        }
+        session.startTransaction();
+
+        const intervention = await interventionRepository.findById(interventionId,session);
+        if (!intervention) {
+            throw new AppError('Intervention introuvable', 404);
+        }
+
+        if (intervention.status !== 'a_prendre_en_charge' ||intervention.technicien) {
+            throw new AppError('Intervention déjà prise en charge', 409);
+        }
+        if (!technicien.available || technicien.interventionEnCours) {
+            throw new AppError('Technicien non disponible', 409);
+        }
+        if (!technicien.localisation) {
+            throw new AppError('Position du technicien introuvable', 404);
+        }
+
+        const [longitude, latitude] =technicien.localisation.geometry.coordinates;
+        const isNearby = await interventionRepository.isWithinRadius(interventionId,longitude,latitude,rayonKm,session);
+        if (!isNearby) {
+            throw new AppError('Intervention indisponible ou hors du rayon sélectionné',409);
+        }
+
+        const reservation = await technicienRepository.reserverIntervention(technicienId,interventionId,session);
+        if (!reservation) {
+            throw new AppError('Technicien déjà occupé', 409);
+        }
+        const interventionAffectee =await interventionRepository.priseEnCharge(interventionId,technicienId,session);
+        if (!interventionAffectee) {
+            throw new AppError('Intervention déjà prise en charge', 409);
+        }
+
+        await session.commitTransaction();
+
+        return interventionAffectee;
+
+    } catch (error) {
+        if (session.inTransaction()) {
+            await session.abortTransaction();
+        }
+
+        throw error;
+
+    } finally {
+        await session.endSession();
+    }
+};
 module.exports = {
     createIntervention,
     getInterventions,
     getInterventionById,
-    findNearbyIntervention
+    findNearbyIntervention,
+    priseEnCharge
 };

@@ -14,5 +14,7 @@ router.get('/proches',authenticate,authorize('technicien'),interventionControlle
 
 router.get('/:id',authenticate,authorize('client'),interventionController.getInterventionById);
 
+router.patch('/:id/prise-en-charge',authenticate,authorize('technicien'),interventionController.priseEnCharge);
+
 
 module.exports = router;
