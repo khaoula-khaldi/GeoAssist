@@ -47,10 +47,25 @@ const getSiteById = async (req, res, next) => {
     }
 };
 
+const createSite = async (req, res, next) => {
+    try {
+        const site = await siteService.createSite(req.user.id,req.body);
+        return res.status(201).json({
+            status: 'success',
+            message: 'Site créé avec succès',
+            data: { site }
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     getMySites,
     updateSite,
-    getSiteById
+    getSiteById,
+    createSite
 };
 
 
