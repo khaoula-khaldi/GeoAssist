@@ -51,8 +51,26 @@ const getPosition = async (req, res, next) => {
     }
 };
 
+const getMyIntervention = async (req, res, next) => {
+    try {
+        const intervention = await technicienService.getMyIntervention(
+            req.user.id
+        );
+
+        res.status(200).json({
+            status: 'success',
+            data: {
+                intervention
+            }
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
 module.exports = {
     updatePosition,
     updateDisponibilite,
-    getPosition
+    getPosition,
+    getMyIntervention
 };

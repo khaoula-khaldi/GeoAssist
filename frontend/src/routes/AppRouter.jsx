@@ -13,12 +13,11 @@ import ClientProfile from '../pages/client/ClientProfile';
 import ClientSites from '../pages/client/ClientSites';
 import SiteDetails from '../pages/client/SiteDetails';
 
-
-
 import TechnicienDashboard from '../pages/technicien/TechnicienDashboard';
 import TechnicienInterventions from '../pages/technicien/TechnicienInterventions';
 import TechnicienLocalisation from '../pages/technicien/TechnicienLocalisation';
 import TechnicienProfile from '../pages/technicien/TechnicienProfile';
+import TechnicienMonIntervention from '../pages/technicien/TechnicienMonIntervention';
 
 import ProtectedRoute from './ProtectedRoute';
 import { useAuth } from '../context/AuthContext';
@@ -31,7 +30,6 @@ const AppRouter = () => {
     return (
         <BrowserRouter>
             <Routes>
-
                 <Route
                     path="/login"
                     element={
@@ -58,6 +56,7 @@ const AppRouter = () => {
                         <Route index element={<Navigate to="dashboard" replace />} />
                         <Route path="dashboard" element={<TechnicienDashboard />} />
                         <Route path="interventions" element={<TechnicienInterventions />} />
+                        <Route path="mon-intervention" element={<TechnicienMonIntervention />} />
                         <Route path="localisation" element={<TechnicienLocalisation />} />
                         <Route path="profile" element={<TechnicienProfile />} />
                     </Route>
@@ -78,7 +77,6 @@ const AppRouter = () => {
                 />
 
                 <Route path="*" element={<Navigate to="/" replace />} />
-
             </Routes>
         </BrowserRouter>
     );

@@ -67,9 +67,49 @@ const reserverIntervention = (technicienId, interventionId, session) => {
     );
 };
 
+const getInterventionEnCours = async (technicienId) => {
+    const technicien = await User.findOne({
+        _id: technicienId,
+        role: 'technicien'
+    }).populate({
+        path: 'interventionEnCours',
+        populate: {
+            path: 'site',
+            populate: [
+                { path: 'secteur' },
+                { path: 'localisation' }
+            ]
+        }
+    });
+
+    return technicien?.interventionEnCours || null;
+};
+
+const libererTechnicien = async (technicienId, interventionId, session) => {
+    return await User.findOneAndUpdate(
+        {
+            _id: technicienId,
+            interventionEnCours: interventionId
+        },
+        {
+            $set: {
+                available: true,
+                interventionEnCours: null
+            }
+        },
+        {
+            new: true,
+            runValidators: true,
+            session
+        }
+    );
+};
+
 module.exports = {
     updatePosition,
     updateDisponibilite,
     getPosition,
-    reserverIntervention
+    reserverIntervention,
+    getInterventionEnCours,
+    libererTechnicien
 };

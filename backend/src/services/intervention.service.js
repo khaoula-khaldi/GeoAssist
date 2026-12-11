@@ -164,10 +164,54 @@ const priseEnCharge = async (technicienId, interventionId, rayon) => {
         await session.endSession();
     }
 };
+
+const modifierStatut = async (technicienId, interventionId, newStatus) => {
+    if (!['en_cours', 'terminee'].includes(newStatus)) {
+        throw new AppError('Statut invalide', 400);
+    }
+
+    const session = await mongoose.startSession();
+
+    try {
+        session.startTransaction();
+
+        const intervention = await interventionRepository.updateStatut(
+            interventionId,
+            technicienId,
+            newStatus,
+            session
+        );
+
+        if (!intervention) {
+            throw new AppError( 'Intervention introuvable ou transition de statut invalide', 409
+            );
+        }
+
+        if (newStatus === 'terminee') {
+            const technicien = await technicienRepository.libererTechnicien( technicienId, interventionId, session
+            );
+
+            if (!technicien) { throw new AppError('Impossible de libérer le technicien',409 );
+            }
+        }
+
+        await session.commitTransaction();
+
+        return intervention;
+
+    } catch (error) {
+        await session.abortTransaction();
+        throw error;
+    } finally {
+        await session.endSession();
+    }
+};
+
 module.exports = {
     createIntervention,
     getInterventions,
     getInterventionById,
     findNearbyIntervention,
-    priseEnCharge
+    priseEnCharge,
+    modifierStatut
 };

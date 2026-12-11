@@ -27,11 +27,17 @@ const useNearbyInterventions = () => {
         }
     };
 
+    const removeIntervention = (interventionId) => {
+        setInterventions((prev) =>
+            prev.filter((item) => item.id !== interventionId)
+        );
+    };
     return {
         interventions,
         isLoading,
         error,
-        searchNearby
+        searchNearby,
+        removeIntervention
     };
 };
 
