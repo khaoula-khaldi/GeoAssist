@@ -11,107 +11,75 @@ const ClientLayout = () => {
         navigate('/login');
     };
 
-    const links = [
-        {
-            name: 'Dashboard',
-            path: '/client/dashboard',
-        },
-        {
-            name: 'Mes interventions',
-            path: '/client/interventions',
-        },
-        {
-            name: 'Nouvelle intervention',
-            path: '/client/interventions/new',
-        },
-        {
-            name: 'Mon profil',
-            path: '/client/profile',
-        }
-    ];
-
     return (
         <div className="min-h-screen bg-gray-50 flex">
 
-            <aside className="w-64 bg-[#102f3c] text-white flex flex-col fixed inset-y-0 left-0">
+            {/* Sidebar */}
+            <aside className="w-64 bg-[#102f3c] text-white fixed inset-y-0 left-0 p-6">
 
-                <div className="h-20 flex items-center gap-3 px-6 border-b border-white/10">
-                    <div className="w-10 h-10 rounded-xl bg-[#38b6a3] flex items-center justify-center font-bold text-xl">
-                        G
-                    </div>
-                    <span className="text-xl font-bold">
-                        GeoAssist
-                    </span>
-                </div>
+                <h1 className="text-2xl font-bold mb-10">
+                    GeoAssist
+                </h1>
 
-                <nav className="flex-1 px-4 py-8 space-y-2">
+                <nav className="flex flex-col gap-3">
 
-                    <p className="text-xs text-gray-400 uppercase tracking-wider px-3 mb-4">
-                        Menu principal
-                    </p>
+                    <NavLink to="/client/dashboard" className="p-3 rounded hover:bg-[#176b68]">
+                        Dashboard
+                    </NavLink>
 
-                    {links.map((link) => (
-                        <NavLink
-                            key={link.path}
-                            to={link.path}
-                            className={({ isActive }) =>
-                                `flex items-center gap-3 px-4 py-3 rounded-lg text-sm transition ${
-                                    isActive
-                                        ? 'bg-[#176b68] text-white font-semibold'
-                                        : 'text-gray-300 hover:bg-white/10 hover:text-white'
-                                }`
-                            }
-                        >
-                            <span className="text-lg">{link.icon}</span>
-                            <span>{link.name}</span>
-                        </NavLink>
-                    ))}
+                    <NavLink to="/client/interventions" className="p-3 rounded hover:bg-[#176b68]">
+                        Mes interventions
+                    </NavLink>
+
+                    <NavLink to="/client/interventions/new" className="p-3 rounded hover:bg-[#176b68]">
+                        Nouvelle intervention
+                    </NavLink>
+
+                    <NavLink to="/client/sites" className="p-3 rounded hover:bg-[#176b68]">
+                        Mes sites
+                    </NavLink>
+
+                    <NavLink to="/client/profile" className="p-3 rounded hover:bg-[#176b68]">
+                        Mon profil
+                    </NavLink>
 
                 </nav>
 
-                <div className="p-4 border-t border-white/10">
-                    <button
-                        onClick={handleLogout}
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-lg text-sm text-gray-300 hover:bg-red-500/10 hover:text-red-400 transition"
-                    >
-                        <span>↪</span>
-                        Déconnexion
-                    </button>
-                </div>
+                <button
+                    onClick={handleLogout}
+                    className="absolute bottom-6 left-6 text-gray-300 hover:text-white"
+                >
+                    Déconnexion
+                </button>
 
             </aside>
 
-            <div className="flex-1 ml-64 flex flex-col min-h-screen">
+            {/* Main content */}
+            <div className="flex-1 ml-64">
 
-                <header className="h-20 bg-white border-b border-gray-200 flex items-center justify-between px-8">
+                <header className="h-20 bg-white border-b flex items-center justify-between px-8">
 
                     <div>
-                        <h1 className="text-lg font-semibold text-[#173b46]">
+                        <h2 className="font-semibold text-[#173b46]">
                             Espace Client
-                        </h1>
-                        <p className="text-xs text-gray-500 mt-1">
+                        </h2>
+                        <p className="text-sm text-gray-500">
                             Gestion de vos interventions
                         </p>
                     </div>
 
-                    <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 rounded-full bg-[#e0f2ef] text-[#176b68] flex items-center justify-center font-bold">
-                            {user?.name?.charAt(0).toUpperCase() || 'C'}
-                        </div>
-
-                        <div>
-                            <p className="text-sm font-semibold text-gray-800">
-                                {user?.name || 'Client'}
-                            </p>
-                            <p className="text-xs text-gray-500">
-                                Client
-                            </p>
-                        </div>
+                    <div>
+                        <p className="font-semibold text-gray-800">
+                            {user?.name || 'Client'}
+                        </p>
+                        <p className="text-xs text-gray-500">
+                            Client
+                        </p>
                     </div>
 
                 </header>
 
-                <main className="flex-1 p-8">
+                <main className="p-8">
                     <Outlet />
                 </main>
 
@@ -122,4 +90,3 @@ const ClientLayout = () => {
 };
 
 export default ClientLayout;
-    

@@ -8,6 +8,7 @@ const router = express.Router();
 
 router.get('/',authenticate,authorize('client'),siteController.getMySites);
 router.patch('/:id',authenticate,authorize('client'),siteController.updateSite);
+router.get('/:id', authenticate, authorize('client'), siteController.getSiteById);
 
 module.exports = router;
 

@@ -1,15 +1,18 @@
 const Site = require('../models/Site');
 
 const findByClient = (clientId) => {
-    return Site.find({ client: clientId });
+    return Site.find({ client: clientId })
+        .populate('secteur')
+        .populate('localisation');
 };
-
-const findByIdAndClient = (siteId ,clientId)=>{
+const findByIdAndClient = (siteId, clientId) => {
     return Site.findOne({
-        _id:siteId,
-        client:clientId
-    });
-}
+        _id: siteId,
+        client: clientId
+    })
+    .populate('secteur')
+    .populate('localisation');
+};
 
 const updateSite = (siteId, clientId, data) => {
     return Site.findOneAndUpdate(

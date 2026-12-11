@@ -31,9 +31,26 @@ const updateSite = async (req, res, next) => {
     }
 };
 
+const getSiteById = async (req, res, next) => {
+    try {
+        const site = await siteService.getSiteById(
+            req.params.id,
+            req.user.id
+        );
+
+        return res.status(200).json({
+            status: 'success',
+            data: { site }
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     getMySites,
-    updateSite
+    updateSite,
+    getSiteById
 };
 
 

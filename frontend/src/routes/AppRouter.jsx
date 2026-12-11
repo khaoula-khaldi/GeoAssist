@@ -10,6 +10,10 @@ import ClientDashboard from '../pages/client/ClientDashboard';
 import ClientInterventions from '../pages/client/ClientInterventions';
 import NewIntervention from '../pages/client/NewIntervention';
 import ClientProfile from '../pages/client/ClientProfile';
+import ClientSites from '../pages/client/ClientSites';
+import SiteDetails from '../pages/client/SiteDetails';
+
+
 
 import TechnicienDashboard from '../pages/technicien/TechnicienDashboard';
 import TechnicienInterventions from '../pages/technicien/TechnicienInterventions';
@@ -41,6 +45,8 @@ const AppRouter = () => {
                     <Route path="/client" element={<ClientLayout />}>
                         <Route index element={<Navigate to="dashboard" replace />} />
                         <Route path="dashboard" element={<ClientDashboard />} />
+                        <Route path="sites" element={<ClientSites />} />
+                        <Route path="sites/:id" element={<SiteDetails />} />
                         <Route path="interventions" element={<ClientInterventions />} />
                         <Route path="interventions/new" element={<NewIntervention />} />
                         <Route path="profile" element={<ClientProfile />} />

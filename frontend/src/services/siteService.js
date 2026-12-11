@@ -1,0 +1,11 @@
+import api from './api';
+
+export const getMySites = async () => {
+    const response = await api.get('/sites');
+    return response.data.data.sites;
+};
+
+export const getSiteById = async (id) => {
+    const response = await api.get(`/sites/${id}`);
+    return response.data.data.site;
+};
