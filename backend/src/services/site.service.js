@@ -52,10 +52,28 @@ const updateSite = async (siteId, clientId, data) => {
 
 const getSiteById = async (siteId, clientId) => {
     const site = await siteRepository.findByIdAndClient(siteId, clientId);
-
     if (!site) {
         throw new AppError('Site introuvable', 404);
     }
+    return site;
+};
+
+const createSite = async (clientId, data) => {
+
+    const sector = await sectorRepository.findActiveById(data.secteur);
+
+    if (!sector) {
+        throw new AppError('Secteur introuvable ou inactif', 404);
+    }
+    const location = await siteRepository.createLocation(data.coordinates);
+
+    const site = await siteRepository.createSite({
+        nom: data.nom,
+        adress: data.adress,
+        secteur: data.secteur,
+        localisation: location._id,
+        client: clientId
+    });
 
     return site;
 };
@@ -63,5 +81,6 @@ const getSiteById = async (siteId, clientId) => {
 module.exports = {
     getMySites,
     updateSite,
-    getSiteById
+    getSiteById,
+    createSite
 };
