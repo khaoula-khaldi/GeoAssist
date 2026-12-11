@@ -11,4 +11,6 @@ router.patch('/me/position',authenticate,authorize('technicien'),technicienContr
 
 router.patch('/me/disponibilite',authenticate,authorize('technicien'),technicienController.updateDisponibilite);
 
+router.get('/me/position',authenticate,authorize('technicien'),technicienController.getPosition);
+
 module.exports = router;

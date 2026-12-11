@@ -38,8 +38,21 @@ const updateDisponibilite = async (req, res, next) => {
     }
 };
 
+const getPosition = async (req, res, next) => {
+    try {
+        const position = await technicienService.getPosition(req.user.id);
+
+        res.status(200).json({
+            status: 'success',
+            data: position
+        });
+    } catch (error) {
+        next(error);
+    }
+};
 
 module.exports = {
     updatePosition,
-    updateDisponibilite
+    updateDisponibilite,
+    getPosition
 };

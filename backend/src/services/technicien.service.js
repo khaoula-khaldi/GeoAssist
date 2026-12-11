@@ -2,6 +2,15 @@
 const technicienRepository = require('../repositories/technicien.repository');
 const AppError = require('../utils/AppError');
 
+const getPosition = async (technicienId) => {
+    const technicien = await technicienRepository.getPosition(technicienId);
+
+    if (!technicien || !technicien.localisation) {
+        throw new AppError('Position du technicien introuvable', 404);
+    }
+
+    return technicien.localisation;
+};
 const updatePosition = async (technicienId, data) => {
 
     if (!data.geometry) {
@@ -51,5 +60,6 @@ const updateDisponibilite = async (technicienId, data) => {
 
 module.exports = {
     updatePosition,
-    updateDisponibilite
+    updateDisponibilite,
+    getPosition
 };

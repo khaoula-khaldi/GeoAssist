@@ -15,3 +15,9 @@ export const updateDisponibilite = async (available) => {
 
     return response.data.data;
 };
+
+
+export const getMyPosition = async () => {
+    const response = await api.get('/techniciens/me/position');
+    return response.data.data;
+};
