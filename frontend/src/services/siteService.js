@@ -14,3 +14,8 @@ export const createSite = async (siteData) => {
     const response = await api.post('/sites', siteData);
     return response.data.data.site;
 };
+
+export const updateSite = async (id, siteData) => {
+    const response = await api.patch(`/sites/${id}`, siteData);
+    return response.data.data;
+};

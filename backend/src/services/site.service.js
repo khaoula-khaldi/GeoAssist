@@ -23,6 +23,14 @@ const updateSite = async (siteId, clientId, data) => {
     if (data.adress !== undefined) {
         updateData.adress = data.adress;
     }
+    const hasIntervention = await interventionRepository.existsBySite(siteId);
+
+    if (hasIntervention) {
+        if (data.secteur !== undefined || data.localisation !== undefined) {
+            throw new AppError('Impossible de modifier le secteur ou la localisation : un signalement existe pour ce site',400);
+        }
+    }
+
     if (data.secteur !== undefined) {
         const sector = await sectorRepository.findActiveById(data.secteur);
 
@@ -31,18 +39,6 @@ const updateSite = async (siteId, clientId, data) => {
         }
 
         updateData.secteur = data.secteur;
-    }
-
-    if (data.localisation !== undefined) {
-
-        const intervention = await interventionRepository.existsBySite(siteId);
-
-        if (intervention) {
-            throw new AppError(
-                'Impossible de modifier la localisation : une intervention est encore active pour ce site',
-                400
-            );
-        }
     }
 
     const updatedSite = await siteRepository.updateSite(siteId,clientId,updateData);
