@@ -39,9 +39,9 @@ const ClientLayout = () => {
                         Mes sites
                     </NavLink>
 
-                    <NavLink to="/client/profile" className="p-3 rounded hover:bg-[#176b68]">
+                    {/* <NavLink to="/client/profile" className="p-3 rounded hover:bg-[#176b68]">
                         Mon profil
-                    </NavLink>
+                    </NavLink> */}
 
                 </nav>
 
