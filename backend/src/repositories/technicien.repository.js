@@ -17,10 +17,13 @@ const updatePosition = async (technicienId, position) => {
     ).populate('localisation');
 };
 
-const getPosition = (technicienId) => {
-    return User.findOne({ _id: technicienId, role: 'technicien'}).populate('localisation');
-};
 
+const getPosition = (technicienId) => {
+    return User.findOne({
+        _id: technicienId,
+        role: 'technicien'
+    }).populate('localisation');
+};
 const updateDisponibilite = (technicienId, available) => {
     return User.findOneAndUpdate(
         {_id: technicienId,role: 'technicien'},

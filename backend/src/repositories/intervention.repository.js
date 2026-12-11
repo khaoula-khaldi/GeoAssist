@@ -160,20 +160,29 @@ const findNearbyIntervention = (longitude, latitude, rayonMetres) => {
                 titre: '$intervention.titre',
                 site: '$site.nom',
                 secteur: '$secteur.libelle',
+
                 distance: {
                     $divide: ['$distance', 1000]
-                }
+                },
+
+                coordonnees: '$geometry.coordinates'
             }
         },
+
         {
             $sort: {
                 distance: 1
             }
+        },
+
+        {
+            $limit: 5
         }
     ];
 
     return GeoLocation.aggregate(pipeline);
 };
+
 
 
 module.exports = {

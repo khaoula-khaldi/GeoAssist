@@ -24,10 +24,7 @@ const TechnicienLayout = () => {
             name: 'Ma localisation',
             path: '/technicien/localisation',
         },
-        {
-            name: 'Mon profil',
-            path: '/technicien/profile',
-        }
+        
     ];
 
     return (

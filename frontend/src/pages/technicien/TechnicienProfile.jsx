@@ -6,4 +6,4 @@ const TechnicienProfile = () => {
     );
 };
 
-export default TechnicienProfile;
+export default TechnicienProfile;   
