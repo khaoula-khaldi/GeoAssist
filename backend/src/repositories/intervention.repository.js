@@ -82,8 +82,8 @@ const findAll = (clientId, filters = {}) => {
 };
 
 
-const findById = (interventionId) => {
-    return Intervention.findById(interventionId)
+const findById = (interventionId, session = null) => {
+    let query = Intervention.findById(interventionId)
         .populate({
             path: 'site',
             populate: [
@@ -92,6 +92,12 @@ const findById = (interventionId) => {
             ]
         })
         .populate('technicien');
+
+    if (session) {
+        query = query.session(session);
+    }
+
+    return query;
 };
 const findNearbyIntervention = (longitude, latitude, rayonMetres) => {
 
@@ -184,11 +190,81 @@ const findNearbyIntervention = (longitude, latitude, rayonMetres) => {
 };
 
 
+const priseEnCharge = (interventionId, technicienId, session) => {
+    return Intervention.findOneAndUpdate(
+        {
+            _id: interventionId,
+            status: 'a_prendre_en_charge',
+            technicien: null
+        },
+        {
+            $set: {
+                status: 'affectee',
+                technicien: technicienId,
+                dateAffectation: new Date(),
+                dateDernierChangement: new Date()
+            }
+        },
+        {
+            new: true,
+            runValidators: true,
+            session
+        }
+    );
+};
 
+const isWithinRadius = async (interventionId,longitude,latitude,rayonKm,session) => {
+    const rayonRadians = rayonKm / 6378.1;
+
+    const result = await Intervention.aggregate([
+        {
+            $match: {
+                _id: new mongoose.Types.ObjectId(interventionId),
+                status: 'a_prendre_en_charge',
+                technicien: null
+            }
+        },
+        {
+            $lookup: {
+                from: 'sites',
+                localField: 'site',
+                foreignField: '_id',
+                as: 'site'
+            }
+        },
+        { $unwind: '$site' },
+        {
+            $lookup: {
+                from: 'geolocations',
+                localField: 'site.localisation',
+                foreignField: '_id',
+                as: 'localisation'
+            }
+        },
+        { $unwind: '$localisation' },
+        {
+            $match: {
+                'localisation.geometry': {
+                    $geoWithin: {
+                        $centerSphere: [
+                            [longitude, latitude],
+                            rayonRadians
+                        ]
+                    }
+                }
+            }
+        },
+        { $limit: 1 }
+    ]).session(session);
+
+    return result.length > 0;
+};
 module.exports = {
     existsBySite,
     create,
     findAll,
     findById,
-    findNearbyIntervention
+    findNearbyIntervention,
+    priseEnCharge,
+    isWithinRadius
 };

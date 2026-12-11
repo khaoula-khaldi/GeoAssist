@@ -61,9 +61,33 @@ const getNearbyInterventions = async (req, res, next) => {
         next(error);
     }
 };
+
+const priseEnCharge = async (req, res, next) => {
+    try {
+        const technicienId = req.user.id;
+        const interventionId = req.params.id;
+        const { rayon } = req.body;
+
+        const intervention = await interventionService.priseEnCharge(
+            technicienId,
+            interventionId,
+            rayon
+        );
+
+        return res.status(200).json({
+            status: 'success',
+            message: 'Intervention prise en charge avec succès',
+            data: intervention
+        });
+
+    } catch (error) {
+        next(error);
+    }
+};
 module.exports = {
     createIntervention,
     getInterventions,
     getInterventionById,
-    getNearbyInterventions
+    getNearbyInterventions,
+    priseEnCharge
 };

@@ -30,6 +30,11 @@ const userSchema = new mongoose.Schema({
         type: Boolean,
         default: false
     },
+    interventionEnCours: {
+        type: mongoose.Schema.Types.ObjectId,
+        ref: 'Intervention',
+        default: null
+    },
 
     localisation: {
         type: mongoose.Schema.Types.ObjectId,
