@@ -50,7 +50,18 @@ const updateSite = async (siteId, clientId, data) => {
     return updatedSite;
 };
 
+const getSiteById = async (siteId, clientId) => {
+    const site = await siteRepository.findByIdAndClient(siteId, clientId);
+
+    if (!site) {
+        throw new AppError('Site introuvable', 404);
+    }
+
+    return site;
+};
+
 module.exports = {
     getMySites,
-    updateSite
+    updateSite,
+    getSiteById
 };
