@@ -377,7 +377,78 @@ const getStatistiquesClient = (clientId, dateDebut, dateFin) => {
     return Intervention.aggregate(pipeline);
 };
 
+const findAllByTechnicien = (technicienId, filters = {}) => {
+    const pipeline = [
+        {
+            $match: {
+                technicien: new mongoose.Types.ObjectId(technicienId)
+            }
+        },
+        {
+            $lookup: {
+                from: 'sites',
+                localField: 'site',
+                foreignField: '_id',
+                as: 'site'
+            }
+        },
+        {
+            $unwind: '$site'
+        },
+        {
+            $lookup: {
+                from: 'sectors',
+                localField: 'site.secteur',
+                foreignField: '_id',
+                as: 'secteur'
+            }
+        },
+        {
+            $unwind: {
+                path: '$secteur',
+                preserveNullAndEmptyArrays: true
+            }
+        },
+        {
+            $lookup: {
+                from: 'geolocations',
+                localField: 'site.localisation',
+                foreignField: '_id',
+                as: 'localisation'
+            }
+        },
+        {
+            $unwind: {
+                path: '$localisation',
+                preserveNullAndEmptyArrays: true
+            }
+        },
+        {
+            $set: {
+                'site.secteur': '$secteur',
+                'site.localisation': '$localisation'
+            }
+        },
+        {
+            $unset: ['secteur', 'localisation']
+        },
+        {
+            $sort: {
+                createdAt: -1
+            }
+        }
+    ];
 
+    if (filters.status) {
+        pipeline.push({
+            $match: {
+                status: filters.status
+            }
+        });
+    }
+
+    return Intervention.aggregate(pipeline);
+};
 module.exports = {
     existsBySite,
     create,
@@ -387,5 +458,6 @@ module.exports = {
     priseEnCharge,
     isWithinRadius,
     updateStatut,
-    getStatistiquesClient
+    getStatistiquesClient,
+    findAllByTechnicien
 };

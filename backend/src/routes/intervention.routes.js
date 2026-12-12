@@ -14,6 +14,8 @@ router.get('/proches',authenticate,authorize('technicien'),interventionControlle
 
 router.get('/statistiques',authenticate,authorize('client'),interventionController.getStatistiquesClient);
 
+router.get('/mes-interventions',authenticate,authorize('technicien'),interventionController.getMesInterventions);
+
 router.get('/:id',authenticate,authorize('client'),interventionController.getInterventionById);
 
 router.patch('/:id/prise-en-charge',authenticate,authorize('technicien'),interventionController.priseEnCharge);

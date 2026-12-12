@@ -237,6 +237,28 @@ const getStatistiquesClient = async (clientId, filters = {}) => {
     );
 };
 
+const getMesInterventions = async (technicienId, filters = {}) => {
+    if (!mongoose.Types.ObjectId.isValid(technicienId)) {
+        throw new AppError('ID technicien invalide', 400);
+    }
+
+    if (filters.status) {
+        const statusExiste = [
+            'affectee',
+            'en_cours',
+            'terminee'
+        ].includes(filters.status);
+
+        if (!statusExiste) {
+            throw new AppError('Statut invalide', 400);
+        }
+    }
+
+    return await interventionRepository.findAllByTechnicien(
+        technicienId,
+        filters
+    );
+};
 
 module.exports = {
     createIntervention,
@@ -245,5 +267,6 @@ module.exports = {
     findNearbyIntervention,
     priseEnCharge,
     modifierStatut,
-    getStatistiquesClient 
+    getStatistiquesClient,
+    getMesInterventions
 };

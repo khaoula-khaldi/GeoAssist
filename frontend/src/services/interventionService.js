@@ -45,3 +45,10 @@ export const getStatistiquesClient = async (dateDebut, dateFin) => {
 
     return response.data.data.statistiques;
 };
+export const getMesInterventions = async (status = '') => {
+    const response = await api.get('/interventions/mes-interventions', {
+        params: status ? { status } : {}
+    });
+
+    return response.data.data.interventions;
+};

@@ -123,6 +123,25 @@ const getStatistiquesClient = async (req, res, next) => {
     }
 };
 
+const getMesInterventions = async (req, res, next) => {
+    try {
+        const interventions = await interventionService.getMesInterventions(
+            req.user.id,
+            req.query
+        );
+
+        return res.status(200).json({
+            status: 'success',
+            results: interventions.length,
+            data: {
+                interventions
+            }
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
 module.exports = {
     createIntervention,
     getInterventions,
@@ -130,5 +149,6 @@ module.exports = {
     getNearbyInterventions,
     priseEnCharge,
     modifierStatut,
-    getStatistiquesClient
+    getStatistiquesClient,
+    getMesInterventions
 };
