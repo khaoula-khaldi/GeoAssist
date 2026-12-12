@@ -36,3 +36,12 @@ export const modifierStatut = async (interventionId, status) => {
 
     return response.data.data.intervention;
 };
+
+
+export const getStatistiquesClient = async (dateDebut, dateFin) => {
+    const response = await api.get('/interventions/statistiques', {
+        params: {dateDebut,dateFin}
+    });
+
+    return response.data.data.statistiques;
+};

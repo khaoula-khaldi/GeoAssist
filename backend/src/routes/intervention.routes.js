@@ -12,10 +12,13 @@ router.get('/',authenticate,authorize('client'),interventionController.getInterv
 
 router.get('/proches',authenticate,authorize('technicien'),interventionController.getNearbyInterventions);
 
+router.get('/statistiques',authenticate,authorize('client'),interventionController.getStatistiquesClient);
+
 router.get('/:id',authenticate,authorize('client'),interventionController.getInterventionById);
 
 router.patch('/:id/prise-en-charge',authenticate,authorize('technicien'),interventionController.priseEnCharge);
 
 router.patch('/:id/statut',authenticate,authorize('technicien'),interventionController.modifierStatut);
+
 
 module.exports = router;

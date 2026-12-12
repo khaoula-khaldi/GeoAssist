@@ -95,8 +95,28 @@ const modifierStatut = async (req, res, next) => {
 
         res.status(200).json({
             status: 'success',
-            message: 'Statut de l’intervention mis à jour',
+            message: 'Statut de lintervention mis à jour',
             data: { intervention }
+        });
+    } catch (error) {
+        next(error);
+    }
+};
+
+
+
+const getStatistiquesClient = async (req, res, next) => {
+    try {
+        const statistiques = await interventionService.getStatistiquesClient(
+            req.user.id,
+            req.query
+        );
+
+        return res.status(200).json({
+            status: 'success',
+            data: {
+                statistiques
+            }
         });
     } catch (error) {
         next(error);
@@ -109,5 +129,6 @@ module.exports = {
     getInterventionById,
     getNearbyInterventions,
     priseEnCharge,
-    modifierStatut
+    modifierStatut,
+    getStatistiquesClient
 };
