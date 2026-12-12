@@ -284,6 +284,100 @@ const updateStatut = async (interventionId, technicienId, status, session = null
     );
 };
 
+
+const getStatistiquesClient = (clientId, dateDebut, dateFin) => {
+    const pipeline = [
+        {
+            $match: {
+                createdAt: {
+                    $gte: dateDebut,
+                    $lt: dateFin
+                }
+            }
+        },
+        {
+            $lookup: {
+                from: 'sites',
+                localField: 'site',
+                foreignField: '_id',
+                as: 'site'
+            }
+        },
+        {
+            $unwind: '$site'
+        },
+        {
+            $match: {
+                'site.client': new mongoose.Types.ObjectId(clientId)
+            }
+        },
+        {
+            $lookup: {
+                from: 'sectors',
+                localField: 'site.secteur',
+                foreignField: '_id',
+                as: 'secteur'
+            }
+        },
+        {
+            $unwind: '$secteur'
+        },
+        {
+            $group: {
+                _id: '$secteur._id',
+                secteur: {
+                    $first: '$secteur.libelle'
+                },
+                totalInterventions: {
+                    $sum: 1
+                },
+                interventionsTerminees: {
+                    $sum: {
+                        $cond: [
+                            { $eq: ['$status', 'terminee'] },
+                            1,
+                            0
+                        ]
+                    }
+                },
+                delaiMoyenResolutionHeures: {
+                    $avg: {
+                        $cond: [
+                            { $eq: ['$status', 'terminee'] },
+                            {
+                                $divide: [
+                                    { $subtract: ['$dateCloture', '$createdAt'] },
+                                    3600000
+                                ]
+                            },
+                            null
+                        ]
+                    }
+                }
+            }
+        },
+        {
+            $project: {
+                _id: 0,
+                secteur: 1,
+                totalInterventions: 1,
+                interventionsTerminees: 1,
+                delaiMoyenResolutionHeures: {
+                    $round: ['$delaiMoyenResolutionHeures', 2]
+                }
+            }
+        },
+        {
+            $sort: {
+                secteur: 1
+            }
+        }
+    ];
+
+    return Intervention.aggregate(pipeline);
+};
+
+
 module.exports = {
     existsBySite,
     create,
@@ -292,5 +386,6 @@ module.exports = {
     findNearbyIntervention,
     priseEnCharge,
     isWithinRadius,
-    updateStatut
+    updateStatut,
+    getStatistiquesClient
 };

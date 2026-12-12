@@ -207,11 +207,43 @@ const modifierStatut = async (technicienId, interventionId, newStatus) => {
     }
 };
 
+
+const getStatistiquesClient = async (clientId, filters = {}) => {
+    if (!mongoose.Types.ObjectId.isValid(clientId)) {
+        throw new AppError('ID client invalide', 400);
+    }
+
+    const { dateDebut, dateFin } = filters;
+
+    if (!dateDebut || !dateFin) {
+        throw new AppError('La date de début et la date de fin sont obligatoires', 400);
+    }
+
+    const debut = new Date(dateDebut);
+    const fin = new Date(dateFin);
+
+    if (Number.isNaN(debut.getTime()) || Number.isNaN(fin.getTime())) {
+        throw new AppError('Format de date invalide', 400);
+    }
+
+    if (debut >= fin) {
+        throw new AppError('La date de début doit être antérieure à la date de fin', 400);
+    }
+
+    return await interventionRepository.getStatistiquesClient(
+        clientId,
+        debut,
+        fin
+    );
+};
+
+
 module.exports = {
     createIntervention,
     getInterventions,
     getInterventionById,
     findNearbyIntervention,
     priseEnCharge,
-    modifierStatut
+    modifierStatut,
+    getStatistiquesClient 
 };
